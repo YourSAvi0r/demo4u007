@@ -1,0 +1,1237 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Classic Arcade Hub</title>
+<style>
+    :root{
+        --bg:#0f1724; --card:#0b1220; --accent:#1fb6ff; --muted:#9aa6b2; --glass: rgba(255,255,255,0.03);
+    }
+    *{box-sizing:border-box; font-family: Inter, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;}
+    html,body{height:100%; margin:0; background:linear-gradient(180deg,#071225,#06121b); color:#e6eef6;}
+    .app{max-width:1100px; margin:28px auto; padding:20px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow: 0 6px 30px rgba(2,6,23,0.7);}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;}
+    .brand{display:flex; gap:12px; align-items:center;}
+    .logo{width:52px; height:52px; border-radius:10px; background:linear-gradient(135deg,var(--accent), #7b61ff); display:flex; align-items:center; justify-content:center; font-weight:800; color:#04101a; box-shadow:0 6px 18px rgba(31,182,255,0.12);}
+    h1{font-size:18px; margin:0;}
+    p.lead{margin:0; color:var(--muted); font-size:13px;}
+    nav{display:flex; gap:8px; flex-wrap:wrap;}
+    .btn{background:var(--card); color:var(--accent); padding:8px 12px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); cursor:pointer; font-weight:600; font-size:13px;}
+    .btn.secondary{background:transparent; color:var(--muted); border:1px solid rgba(255,255,255,0.02);}
+    .btn.active{background:linear-gradient(90deg,var(--accent),#7b61ff); color:#04101a; box-shadow:0 6px 18px rgba(31,182,255,0.12);}
+    .layout{display:grid; grid-template-columns: 280px 1fr; gap:16px;}
+    aside{background:var(--card); padding:14px; border-radius:10px; min-height:420px;}
+    .game-list{display:flex; flex-direction:column; gap:10px;}
+    .game-item{display:flex; gap:12px; align-items:center; padding:10px; border-radius:8px; background:var(--glass); cursor:pointer; transition:all .12s;}
+    .game-item:hover{transform:translateY(-3px); box-shadow:0 8px 30px rgba(2,6,23,0.6);}
+    .game-item .thumb{width:48px; height:48px; background:linear-gradient(135deg,#1f2937,#111827); border-radius:8px; display:flex; align-items:center; justify-content:center; color:var(--accent); font-weight:700;}
+    main{background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01)); padding:16px; border-radius:10px; min-height:420px;}
+    .game-card{display:none; width:100%; height:100%;}
+    .game-card.active{display:block;}
+    .game-topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
+    .controls{display:flex; gap:8px; align-items:center;}
+    canvas{background:#06121a; display:block; border-radius:8px; margin:auto; box-shadow: inset 0 0 40px rgba(0,0,0,0.6);}
+    .tic-grid{display:grid; grid-template-columns: repeat(3,1fr); gap:8px; width:320px; margin:18px auto;}
+    .tic-cell{background:linear-gradient(180deg,#071426,#06121b); height:92px; display:flex; align-items:center; justify-content:center; font-size:48px; border-radius:8px; cursor:pointer; user-select:none; color:#cfe8ff;}
+    .meta{color:var(--muted); font-size:13px;}
+    footer{margin-top:12px; color:var(--muted); font-size:12px; text-align:center;}
+    @media (max-width:900px){ .layout{grid-template-columns: 1fr; } aside{order:2;} main{order:1;} }
+    /* Contact / Chat styles */
+    .social-buttons{display:flex; gap:8px; align-items:center;}
+    /* icon buttons */
+    .social-buttons .btn{width:40px;height:40px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:8px; font-size:13px;}
+    .social-buttons .btn svg{width:20px;height:20px; display:block; fill:currentColor;}
+    /* Floating chat toggle */
+    .chat-toggle{position:fixed; right:18px; bottom:18px; z-index:1200;}
+    .chat-box{position:fixed; right:18px; bottom:72px; width:320px; max-width:90%; background:var(--card); border-radius:10px; box-shadow:0 12px 40px rgba(2,6,23,0.6); z-index:1200; display:none; flex-direction:column; overflow:hidden;}
+    .chat-box.active{display:flex;}
+    .chat-box .chat-header{display:flex; justify-content:space-between; align-items:center; padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.02);}
+    .chat-box .chat-body{height:220px; overflow:auto; padding:10px; font-size:13px; color:var(--muted);}
+    .chat-box .chat-input{display:flex; gap:8px; padding:10px; border-top:1px solid rgba(255,255,255,0.02);}
+    .chat-box input[type="text"]{flex:1; padding:8px; border-radius:8px; border:1px solid rgba(255,255,255,0.03); background:transparent; color:inherit;}
+    .chat-box .msg{margin-bottom:8px;}
+    .chat-box .msg.user{text-align:right;}
+    .chat-box .msg .b{display:inline-block; padding:6px 8px; border-radius:8px; background:rgba(127,176,255,0.12);}
+    .chat-box .msg.user .b{background:linear-gradient(90deg,var(--accent),#7b61ff); color:#04101a;}
+</style>
+</head>
+<body>
+<div class="app" role="application">
+    <header>
+        <div class="brand">
+            <div class="logo">A</div>
+            <div>
+                <h1>Classic Arcade Hub</h1>
+                <p class="lead">Play Tic-Tac-Toe, Tetris, Space War, and Pacman — all in one page.</p>
+            </div>
+        </div>
+        <nav id="topnav">
+            <button class="btn active" data-game="menu">Home</button>
+            <button class="btn secondary" id="helpBtn">Controls</button>
+        </nav>
+    </header>
+
+    <div class="layout">
+        <aside>
+            <div class="meta">Select a game</div>
+            <div class="game-list" id="gameList" style="margin-top:12px;">
+                <div class="game-item" data-game="tic">
+                    <div class="thumb">TT</div>
+                    <div>
+                        <div style="font-weight:700">Tic-Tac-Toe</div>
+                        <div style="font-size:12px;color:var(--muted)">Quick 2-player</div>
+                    </div>
+                </div>
+
+                <div class="game-item" data-game="tetris">
+                    <div class="thumb">T</div>
+                    <div>
+                        <div style="font-weight:700">Tetris</div>
+                        <div style="font-size:12px;color:var(--muted)">Classic falling blocks</div>
+                    </div>
+                </div>
+
+                <div class="game-item" data-game="space">
+                    <div class="thumb">S</div>
+                    <div>
+                        <div style="font-weight:700">Space War</div>
+                        <div style="font-size:12px;color:var(--muted)">Ship vs. aliens</div>
+                    </div>
+                </div>
+
+                <div class="game-item" data-game="pacman">
+                    <div class="thumb">P</div>
+                    <div>
+                        <div style="font-weight:700">Pacman</div>
+                        <div style="font-size:12px;color:var(--muted)">Maze & ghosts</div>
+                    </div>
+                </div>
+
+                <div class="game-item" data-game="contact">
+                    <div class="thumb">C</div>
+                    <div>
+                        <div style="font-weight:700">Contact Me</div>
+                        <div style="font-size:12px;color:var(--muted)">Socials & chat</div>
+                    </div>
+                </div>
+            </div>
+            <div style="margin-top:18px; font-size:13px; color:var(--muted);">
+                Tips: Use arrow keys to play most games. Click to start or reset.
+            </div>
+        </aside>
+
+        <main>
+            <div id="menu" class="game-card active">
+                <div class="game-topbar">
+                    <div>
+                        <h2 style="margin:0">Welcome to Classic Arcade Hub</h2>
+                        <div class="meta">Choose a game from the left to start playing.</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn" onclick="showGame('tic')">Play Tic-Tac-Toe</button>
+                        <button class="btn" onclick="showGame('tetris')">Play Tetris</button>
+                        <button class="btn" onclick="showGame('space')">Play Space War</button>
+                        <button class="btn" onclick="showGame('pacman')">Play Pacman</button>
+                    </div>
+                </div>
+                <div style="display:flex; gap:16px; flex-wrap:wrap;">
+                    <div style="flex:1; min-width:280px; background:var(--glass); padding:12px; border-radius:10px;">
+                        <h3 style="margin-top:0">Modern Classic Design</h3>
+                        <p class="meta">This single-page hub contains lightweight versions of each classic game built with HTML5, Canvas and vanilla JavaScript. Controls are shown in the Controls dialog.</p>
+                    </div>
+
+                    <div style="width:320px; background:var(--glass); padding:12px; border-radius:10px;">
+                        <h4 style="margin:0 0 8px 0">Quick Controls</h4>
+                        <ul style="margin:0 0 0 18px; color:var(--muted);">
+                            <li>Tic-Tac-Toe: Click squares</li>
+                            <li>Tetris: ← → rotate: X or up, down soft drop, space hard drop</li>
+                            <li>Space War: ← → to move, Z to fire</li>
+                            <li>Pacman: Arrow keys</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tic-Tac-Toe -->
+            <div id="tic" class="game-card">
+                <div class="game-topbar">
+                    <div>
+                        <h2 style="margin:0">Tic-Tac-Toe</h2>
+                        <div class="meta" id="ticStatus">X's turn</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn" id="ticRestart">Restart</button>
+                        <!-- added mode buttons -->
+                        <button class="btn secondary" id="tic2p">2 Player</button>
+                        <button class="btn" id="ticAI">AI Mode</button>
+                    </div>
+                </div>
+                <div class="tic-grid" id="ticGrid"></div>
+            </div>
+
+            <!-- TETRIS -->
+            <div id="tetris" class="game-card">
+                <div class="game-topbar">
+                    <div>
+                        <h2 style="margin:0">Tetris</h2>
+                        <div class="meta" id="tetrisInfo">Score: 0 | Level: 1</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn" id="tetrisStart">Start</button>
+                        <button class="btn secondary" id="tetrisReset">Reset</button>
+                    </div>
+                </div>
+                <canvas id="tetrisCanvas" width="300" height="600"></canvas>
+            </div>
+
+            <!-- SPACE WAR -->
+            <div id="space" class="game-card">
+                <div class="game-topbar">
+                    <div>
+                        <h2 style="margin:0">Space War</h2>
+                        <div class="meta" id="spaceInfo">Score: 0 | Lives: 3</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn" id="spaceStart">Start</button>
+                        <button class="btn secondary" id="spaceReset">Reset</button>
+                    </div>
+                </div>
+                <canvas id="spaceCanvas" width="640" height="480"></canvas>
+            </div>
+
+            <!-- PACMAN -->
+            <div id="pacman" class="game-card">
+                <div class="game-topbar">
+                    <div>
+                        <h2 style="margin:0">Pacman (mini)</h2>
+                        <div class="meta" id="pacInfo">Score: 0 | Dots left: 0</div>
+                    </div>
+                    <div class="controls">
+                        <button class="btn" id="pacStart">Start</button>
+                        <button class="btn secondary" id="pacReset">Reset</button>
+                    </div>
+                </div>
+                <canvas id="pacCanvas" width="560" height="420"></canvas>
+            </div>
+
+            <!-- CONTACT -->
+            <div id="contact" class="game-card">
+                <div class="game-topbar">
+                    <div>
+                        <h2 style="margin:0">Contact Me</h2>
+                        <div class="meta">Reach out via Instagram, GitHub or Email. Use the chat for quick messages (local only).</div>
+                    </div>
+                    <div class="controls social-buttons" aria-hidden="false">
+                        <a class="btn" title="Instagram" href="https://www.instagram.com/crypticday?igsh=MTE1djJleTh4NTdvNQ==" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+                            <!-- Instagram SVG -->
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 2h10a5 5 0 0 1 5 5v10a5 5 0 0 1-5 5H7a5 5 0 0 1-5-5V7a5 5 0 0 1 5-5zm5 6.5A4.5 4.5 0 1 0 16.5 13 4.5 4.5 0 0 0 12 8.5zm6.8-2.7a1.08 1.08 0 1 0 1.08 1.08A1.08 1.08 0 0 0 18.8 5.8zM12 15.2A3.2 3.2 0 1 1 15.2 12 3.2 3.2 0 0 1 12 15.2z"/></svg>
+                        </a>
+                        <a class="btn" title="GitHub" href="https://github.com/YourSAvi0r" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+                            <!-- GitHub SVG -->
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 .5A12 12 0 0 0 0 12.7c0 5.3 3.4 9.8 8.2 11.4.6.1.8-.3.8-.6v-2.1c-3.3.7-4-1.6-4-1.6-.5-1.3-1.2-1.6-1.2-1.6-1-.7.1-.7.1-.7 1.1.1 1.6 1.2 1.6 1.2 1 .1.8 1.6.8 1.6.9 1.6 2.4 1.1 3 .8.1-.7.4-1.1.8-1.4-2.6-.3-5.4-1.3-5.4-5.9 0-1.3.5-2.3 1.2-3.2-.1-.3-.5-1.6.1-3.3 0 0 1-.3 3.4 1.2a11.8 11.8 0 0 1 6.2 0c2.5-1.5 3.4-1.2 3.4-1.2.6 1.7.2 3 .1 3.3.8.9 1.2 1.9 1.2 3.2 0 4.6-2.8 5.6-5.4 5.9.4.3.8 1 .8 2v3c0 .3.2.7.8.6A12 12 0 0 0 12 .5z"/></svg>
+                        </a>
+                        <a class="btn" title="Email" href="mailto:saviour4u007@gmail.com" aria-label="Email">
+                            <!-- Mail SVG -->
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V6a2 2 0 0 0-2-2zm0 4-8 5-8-5V6l8 5 8-5v2z"/></svg>
+                        </a>
+                    </div>
+                </div>
+                <div style="padding:12px; color:var(--muted);">
+                    <p style="margin:0 0 8px 0">Thanks for visiting. Click a button above to open the profile or send an email. The chat is a lightweight local tool — messages are not sent over network.</p>
+                </div>
+            </div>
+
+            <footer>Built with vanilla JS • Lightweight arcade experiences</footer>
+        </main>
+    </div>
+</div>
+
+<!-- Chat toggle & box (local only) -->
+<div class="chat-toggle">
+    <button id="chatToggle" class="btn">Chat</button>
+</div>
+<div id="chatBox" class="chat-box" role="dialog" aria-hidden="true">
+    <div class="chat-header">
+        <strong>Chat</strong>
+        <button id="chatClose" class="btn secondary">Close</button>
+    </div>
+    <!-- email entry area (hidden until toggled) -->
+    <div id="chatEmailWrap" style="display:none; padding:8px 10px; border-bottom:1px solid rgba(255,255,255,0.02); gap:8px;">
+        <input id="chatEmailField" type="email" placeholder="you@example.com" style="flex:1; padding:6px 8px; border-radius:6px; border:1px solid rgba(255,255,255,0.03); background:transparent; color:inherit;" />
+        <button id="chatEmailSave" class="btn">Save</button>
+    </div>
+    <div id="chatBody" class="chat-body"></div>
+    <div class="chat-input">
+        <button id="chatEmailBtn" class="btn secondary" title="Enter your email">Enter your email</button>
+        <input id="chatInput" type="text" placeholder="Type a message..." />
+        <button id="chatSend" class="btn">Send</button>
+    </div>
+</div>
+
+<script>
+/* Global error handler: surfaces runtime errors so buttons/debugging isn't silently blocked */
+window.addEventListener('error', (e) => {
+    const msg = `${e.message} at ${e.filename}:${e.lineno}:${e.colno}`;
+    console.error('Unhandled JS Error:', msg, e.error);
+    alert('JS Error: ' + msg);
+});
+window.addEventListener('unhandledrejection', (ev) => {
+    const reason = ev.reason && ev.reason.message ? ev.reason.message : String(ev.reason);
+    console.error('Unhandled Promise Rejection:', reason);
+    alert('Unhandled Promise Rejection: ' + reason);
+});
+/* Navigation */
+const gameList = document.getElementById('gameList');
+const gameCards = document.querySelectorAll('.game-card');
+const topnav = document.getElementById('topnav');
+
+function showGame(id){
+    gameCards.forEach(c=>c.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    topnav.querySelectorAll('.btn').forEach(b=>b.classList.remove('active'));
+    // mark home when menu
+    if(id==='menu') topnav.querySelector('[data-game="menu"]').classList.add('active');
+    else topnav.querySelector('[data-game="menu"]').classList.remove('active');
+}
+gameList.querySelectorAll('.game-item').forEach(it=>{
+    it.addEventListener('click', ()=> showGame(it.dataset.game));
+});
+topnav.querySelector('[data-game="menu"]').addEventListener('click', ()=> showGame('menu'));
+document.getElementById('helpBtn').addEventListener('click', ()=>{
+    alert("Controls:\nTic-Tac-Toe: Click cells\nTetris: ← → rotate: X or ↑, ↓ soft drop, space hard drop\nSpace War: ← → move, Z fire\nPacman: Arrow keys");
+});
+// Chat widget behavior (local only)
+(function(){
+        const toggle = document.getElementById('chatToggle');
+        const box = document.getElementById('chatBox');
+        const close = document.getElementById('chatClose');
+        const send = document.getElementById('chatSend');
+        const input = document.getElementById('chatInput');
+        const body = document.getElementById('chatBody');
+        const emailBtn = document.getElementById('chatEmailBtn');
+        const emailWrap = document.getElementById('chatEmailWrap');
+        const emailField = document.getElementById('chatEmailField');
+        const emailSave = document.getElementById('chatEmailSave');
+        let chatEmail = '';
+        function appendMsg(text, cls){ const d = document.createElement('div'); d.className = 'msg '+(cls||''); const b = document.createElement('span'); b.className='b'; b.textContent = text; d.appendChild(b); body.appendChild(d); body.scrollTop = body.scrollHeight; }
+        toggle.addEventListener('click', ()=>{ box.classList.toggle('active'); box.setAttribute('aria-hidden', box.classList.contains('active') ? 'false' : 'true'); });
+        close.addEventListener('click', ()=>{ box.classList.remove('active'); box.setAttribute('aria-hidden','true'); });
+        // toggle email input visibility
+        emailBtn.addEventListener('click', ()=> { emailWrap.style.display = emailWrap.style.display === 'none' ? 'flex' : 'none'; emailField.focus(); });
+        // save email
+        emailSave.addEventListener('click', ()=> {
+            const val = emailField.value.trim();
+            if(!val) { appendMsg('Please enter a valid email.', ''); return; }
+            chatEmail = val;
+            emailWrap.style.display = 'none';
+            appendMsg('Email saved: ' + chatEmail);
+        });
+
+        send.addEventListener('click', ()=>{ const v = input.value.trim(); if(!v) return;
+            // include saved email above message if set
+            if(chatEmail){
+                appendMsg(chatEmail, 'user'); // show email line
+            }
+            appendMsg(v,'user'); input.value=''; // local echo
+            setTimeout(()=> appendMsg("Thanks — this chat is local only. Use Email or Insta for real contact."), 600);
+        });
+         input.addEventListener('keydown', e=>{ if(e.key==='Enter') send.click(); });
+         // initial greeting
+         appendMsg('Hi — this is a local chat helper. For real contact use the buttons above.');
+     })();
+
+/* TIC-TAC-TOE */
+(function(){
+    const grid = document.getElementById('ticGrid');
+    const status = document.getElementById('ticStatus');
+    const restart = document.getElementById('ticRestart');
+    const btn2p = document.getElementById('tic2p');
+    const btnAI = document.getElementById('ticAI');
+
+    let board = Array(9).fill(null);
+    let turn = 'X';
+    let aiMode = false;
+    const aiMark = 'O';
+    let aiThinking = false;
+
+    // initial UI: 2 Player active
+    btn2p.classList.add('active');
+    btnAI.classList.remove('active');
+
+    btn2p.addEventListener('click', ()=>{ if(aiMode) toggleMode(false); });
+    btnAI.addEventListener('click', ()=>{ if(!aiMode) toggleMode(true); });
+
+    function toggleMode(on){
+        aiMode = !!on;
+        btnAI.classList.toggle('active', aiMode);
+        btn2p.classList.toggle('active', !aiMode);
+        // reset game when mode changes
+        board.fill(null);
+        turn = 'X';
+        aiThinking = false;
+        render();
+    }
+
+    function render(){
+        grid.innerHTML = '';
+        for(let i=0;i<9;i++){
+            const cell = document.createElement('div');
+            cell.className = 'tic-cell';
+            cell.textContent = board[i] || '';
+            (function(i){
+                cell.addEventListener('click', ()=> {
+                    // prevent clicks if cell occupied, game over, or it's AI's turn
+                    if(board[i] || checkWin(board) || (aiMode && turn === aiMark) || aiThinking) return;
+                    board[i] = turn;
+                    turn = turn === 'X' ? 'O' : 'X';
+                    render();
+                    // if AI mode and it's AI's turn, trigger AI move
+                    if(aiMode && turn === aiMark){
+                        scheduleAIMove();
+                    }
+                });
+            })(i);
+            grid.appendChild(cell);
+        }
+        const w = checkWin(board);
+        if(w){ status.textContent = w === 'Draw' ? 'Draw!' : (w + ' wins!'); }
+        else {
+            if(aiMode && turn === aiMark) status.textContent = "AI's turn";
+            else status.textContent = turn + "'s turn";
+        }
+    }
+
+    function checkWin(b){
+        const lines=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+        for(const [a,o,c] of lines){
+            if(b[a] && b[a] === b[o] && b[a] === b[c]) return b[a];
+        }
+        return b.every(Boolean) ? 'Draw' : null;
+    }
+
+    restart.addEventListener('click', ()=>{ board.fill(null); turn='X'; aiThinking = false; render(); });
+
+    // AI: random valid move, small thinking delay
+    function scheduleAIMove(){
+        if(aiThinking) return;
+        aiThinking = true;
+        setTimeout(()=> {
+            aiMove();
+            aiThinking = false;
+            render();
+        }, 300 + Math.floor(Math.random()*400)); // 300-700ms delay
+    }
+
+    function aiMove(){
+        if(checkWin(board)) return;
+        const empties = board.map((v,i)=> v===null ? i : -1).filter(i=> i>=0);
+        if(empties.length === 0) return;
+        const pick = empties[Math.floor(Math.random()*empties.length)];
+        // ensure it's AI's mark when moving
+        if(turn !== aiMark) return;
+        board[pick] = aiMark;
+        turn = turn === 'X' ? 'O' : 'X';
+    }
+
+    // if user toggles to AI while it's AI's turn on an empty board, start AI
+    // initialize board UI
+    render();
+})();
+
+/* TETRIS - simplified */
+(function(){
+    const cvs = document.getElementById('tetrisCanvas');
+    const ctx = cvs.getContext('2d');
+    const w = 10, h = 20, block = cvs.width / w;
+    let arena = createMatrix(w,h);
+    const shapes = {
+        I: [[0,1],[0,1],[0,1],[0,1]],
+        J: [[1,0,0],[1,1,1]],
+        L: [[0,0,1],[1,1,1]],
+        O: [[1,1],[1,1]],
+        S: [[0,1,1],[1,1,0]],
+        T: [[0,1,0],[1,1,1]],
+        Z: [[1,1,0],[0,1,1]]
+    };
+    function createMatrix(w,h){ const m=[]; for(let y=0;y<h;y++){ m.push(new Array(w).fill(0)); } return m; }
+    function drawMatrix(m, offset){
+        m.forEach((row,y)=> row.forEach((val,x)=>{ if(val){
+            ctx.fillStyle = val === 1 ? '#1fb6ff' : '#7b61ff';
+            ctx.fillRect((x+offset.x)*block, (y+offset.y)*block, block-2, block-2);
+        }}));
+    }
+    let player = { pos:{x:3,y:0}, matrix: null, score:0, level:1 };
+    function createPiece(type){
+        const data = shapes[type];
+        // convert matrix to numbers
+        return data.map(r=> r.map(v=> v ? 1 : 0));
+    }
+    function collide(arena, player){
+        const m = player.matrix;
+        for(let y=0;y<m.length;y++) for(let x=0;x<m[y].length;x++){
+            if(m[y][x] && (arena[y+player.pos.y] && arena[y+player.pos.y][x+player.pos.x]) !== 0) return true;
+        }
+        return false;
+    }
+    function merge(arena, player){
+        player.matrix.forEach((row,y)=>{
+            row.forEach((val,x)=>{ if(val) arena[y+player.pos.y][x+player.pos.x] = val + 1; });
+        });
+    }
+    function rotate(m, dir){
+        // rotate arbitrary matrix (handles non-square matrices)
+        // build rotated matrix (transpose)
+        const h = m.length;
+        const w = m[0].length;
+        const rotated = Array.from({length: w}, (_, x) => Array.from({length: h}, (_, y) => m[y][x]));
+        // for clockwise (dir>0) reverse each row, for counter-clockwise reverse row order
+        if (dir > 0) {
+            rotated.forEach(row => row.reverse());
+        } else {
+            rotated.reverse();
+        }
+        // mutate original matrix in-place to preserve references
+        m.length = 0;
+        rotated.forEach(r => m.push(r));
+    }
+    function playerDrop(){
+        player.pos.y++;
+        if(collide(arena, player)){
+            player.pos.y--;
+            merge(arena, player);
+            sweep();
+            playerReset();
+        }
+        dropCounter = 0;
+    }
+    function sweep(){
+        let rowCount = 0;
+        outer: for(let y = arena.length -1; y>=0; y--){
+            for(let x=0;x<arena[y].length;x++) if(!arena[y][x]) continue outer;
+            const row = arena.splice(y,1)[0].fill(0);
+            arena.unshift(row);
+            rowCount++;
+            y++;
+        }
+        if(rowCount){
+            player.score += rowCount * 10;
+            player.level = Math.min(10, 1 + Math.floor(player.score / 100));
+            document.getElementById('tetrisInfo').textContent = `Score: ${player.score} | Level: ${player.level}`;
+            dropInterval = Math.max(100, 1000 - (player.level-1) * 80);
+        }
+    }
+    function playerReset(){
+        const pieces = 'IJLOSTZ';
+        player.matrix = createPiece(pieces[ Math.floor(Math.random()*pieces.length) ]);
+        player.pos.y = 0;
+        player.pos.x = Math.floor((w - player.matrix[0].length)/2);
+        if(collide(arena, player)){
+            arena = createMatrix(w,h);
+            player.score = 0;
+            player.level = 1;
+            document.getElementById('tetrisInfo').textContent = `Score: ${player.score} | Level: ${player.level}`;
+            dropInterval = 1000;
+        }
+    }
+    function draw(){
+        ctx.clearRect(0,0,cvs.width,cvs.height);
+        // background grid
+        ctx.fillStyle = '#06121a';
+        ctx.fillRect(0,0,cvs.width,cvs.height);
+        drawMatrix(arena, {x:0,y:0});
+        if(player.matrix) drawMatrix(player.matrix, player.pos);
+    }
+    // Controls
+    document.addEventListener('keydown', e=>{
+        if(!document.getElementById('tetris').classList.contains('active')) return;
+        if(e.key === 'ArrowLeft'){ player.pos.x--; if(collide(arena, player)) player.pos.x++; }
+        else if(e.key === 'ArrowRight'){ player.pos.x++; if(collide(arena, player)) player.pos.x--; }
+        else if(e.key === 'ArrowDown'){ playerDrop(); }
+        else if(e.key === ' '){ // hard drop
+            while(!collide(arena, player)){ player.pos.y++; }
+            player.pos.y--; merge(arena, player); sweep(); playerReset();
+            dropCounter = 0;
+        }
+        else if((e.key === 'ArrowUp' || e.key.toLowerCase()==='x') && player.matrix){
+            rotate(player.matrix, 1);
+            if(collide(arena, player)){ rotate(player.matrix, -1); }
+        }
+        draw();
+    });
+
+    let dropCounter = 0, dropInterval = 1000, lastTime = 0, tetrisRunning = false, animId;
+    function update(time=0){
+        const delta = time - lastTime;
+        lastTime = time;
+        dropCounter += delta;
+        if(dropCounter > dropInterval){
+            playerDrop();
+        }
+        draw();
+        if(tetrisRunning) animId = requestAnimationFrame(update);
+    }
+
+    document.getElementById('tetrisStart').addEventListener('click', ()=>{
+        if(!tetrisRunning){
+            arena = createMatrix(w,h);
+            player.score=0; player.level=1;
+            playerReset();
+            tetrisRunning = true;
+            lastTime = performance.now();
+            dropCounter = 0;
+            update();
+        }
+    });
+    document.getElementById('tetrisReset').addEventListener('click', ()=>{
+        cancelAnimationFrame(animId);
+        tetrisRunning = false;
+        arena = createMatrix(w,h);
+        player = { pos:{x:3,y:0}, matrix:null, score:0, level:1 };
+        draw();
+        document.getElementById('tetrisInfo').textContent = `Score: 0 | Level: 1`;
+    });
+
+    // init lightweight
+    arena = createMatrix(w,h);
+    playerReset();
+    draw();
+})();
+
+/* SPACE WAR */
+(function(){
+    const cvs = document.getElementById('spaceCanvas');
+    const ctx = cvs.getContext('2d');
+    const info = document.getElementById('spaceInfo');
+
+    // ship extended with shield state
+    let ship = { x: cvs.width/2, y: cvs.height-40, w: 36, h: 18, speed:5, alive:true, hearts:5, damagePoints:0, shieldActive:false, shieldExpires:0 };
+    let bullets = [], enemyBullets = [], enemies = [], powerUps = [], score=0, running=false, frame=0;
+    let wave = 1;
+
+    // power-up timing (ms)
+    const POWERUP_DROP_HEART_MS = 60000; // 1 minute
+    const POWERUP_DROP_SHIELD_MS = 30000; // 30 seconds
+    const SHIELD_DURATION = 8000; // shield lasts 8s when picked
+    const MAX_HEARTS = 5;
+    let lastHeartDrop = 0, lastShieldDrop = 0;
+
+    // enemy behaviour tuning
+    const MAX_UPGRADE_LEVEL = 3;
+    const BASE_ENEMY_FIRE_PROB = 0.0006; // base per-frame chance (used beyond wave 1)
+    let globalFireMultiplier = 1; // will slowly increase with time
+
+    function spawnWave(level){
+        const cols = 8, rows = 3;
+        enemies = [];
+        const startX = 60;
+        const gapX = (cvs.width - 120) / cols;
+        for(let r=0;r<rows;r++){
+            for(let c=0;c<cols;c++){
+                // enemy level scales a bit with wave
+                const lvl = Math.min(MAX_UPGRADE_LEVEL, 1 + Math.floor((level-1)/2));
+                enemies.push(makeEnemy(startX + c*gapX, 40 + r*48, lvl));
+            }
+        }
+    }
+
+    function makeEnemy(x,y,level){
+        const colorByLevel = ['#ffb86b','#ff9f6b','#ff6b6b'];
+        return {
+            x, y, w:36, h:20,
+            alive:true,
+            level: level || 1,
+            baseFireProb: BASE_ENEMY_FIRE_PROB * (level || 1),
+            color: colorByLevel[Math.min((level||1)-1, colorByLevel.length-1)]
+        };
+    }
+
+    // spawn a timed power-up (type: 'heart'|'shield')
+    function spawnPowerUp(type, x){
+        const px = (typeof x === 'number') ? x : (50 + Math.random()*(cvs.width-100));
+        powerUps.push({ type, x: px, y: -12, vy: 0.9 + Math.random()*0.6 });
+    }
+
+    function draw(){
+        ctx.fillStyle = '#021018';
+        ctx.fillRect(0,0,cvs.width,cvs.height);
+        // ship
+        if(ship.alive){
+            ctx.fillStyle = '#1fb6ff';
+            ctx.beginPath(); ctx.moveTo(ship.x,ship.y); ctx.lineTo(ship.x-18, ship.y+18); ctx.lineTo(ship.x+18, ship.y+18); ctx.closePath(); ctx.fill();
+            // shield visual
+            if(ship.shieldActive){
+                ctx.strokeStyle = 'rgba(123,97,255,0.6)';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(ship.x, ship.y+6, 30, 0, Math.PI*2);
+                ctx.stroke();
+            }
+            // draw hearts (lives)
+            ctx.fillStyle = '#ff6b6b';
+            for(let i=0;i<ship.hearts;i++){
+                ctx.fillRect(12 + i*14, 30, 10, 10);
+            }
+            // damage points small indicator
+            ctx.fillStyle = '#ffd56b';
+            for(let i=0;i<ship.damagePoints;i++){
+                ctx.fillRect(12 + ship.hearts*14 + 6 + i*8, 30, 6, 6);
+            }
+        }
+        // player's bullets
+        ctx.fillStyle = '#7b61ff';
+        bullets.forEach(b=> ctx.fillRect(b.x-2,b.y-8,4,8));
+        // enemy bullets (vertical slow)
+        ctx.fillStyle = '#ff6b6b';
+        enemyBullets.forEach(b=> ctx.fillRect(b.x-3,b.y,6,10));
+        // power-ups
+        powerUps.forEach(p=>{
+            if(p.type === 'heart'){
+                ctx.fillStyle = '#ff6b6b';
+                ctx.font = '16px monospace';
+                ctx.fillText('♥', p.x-6, p.y+6);
+            } else if(p.type === 'shield'){
+                ctx.strokeStyle = '#7b61ff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y+4, 8, 0, Math.PI*2);
+                ctx.stroke();
+                ctx.fillStyle = 'rgba(123,97,255,0.12)';
+                ctx.fill();
+            }
+        });
+        // enemies
+        enemies.forEach(e=>{
+            if(!e.alive) return;
+            ctx.fillStyle = e.color;
+            ctx.fillRect(e.x-e.w/2, e.y-e.h/2, e.w, e.h);
+            ctx.fillStyle = '#06121b';
+            ctx.fillRect(e.x-6, e.y-2, 12, 4);
+            // show level marker
+            ctx.fillStyle = '#04101a';
+            ctx.font = '10px monospace';
+            ctx.fillText('L'+e.level, e.x-10, e.y+30);
+        });
+        // HUD
+        ctx.fillStyle = '#9aa6b2';
+        ctx.font = '14px monospace';
+        ctx.fillText(`Score: ${score}`, 10, 20);
+        ctx.fillText(`Hearts: ${ship.hearts}`, cvs.width-150, 20);
+        if(ship.shieldActive){
+            const rem = Math.max(0, Math.ceil((ship.shieldExpires - Date.now())/1000));
+            ctx.fillText(`Shield: ${rem}s`, cvs.width-80, 20);
+        }
+        ctx.fillText(`Wave: ${wave}`, cvs.width-200, 20);
+    }
+
+    function update(){
+        if(!running) return;
+        frame++;
+        const now = Date.now();
+
+        // initialize drop timers on first update if needed
+        if(!lastHeartDrop) lastHeartDrop = now;
+        if(!lastShieldDrop) lastShieldDrop = now;
+
+        // gradually increase global firing aggressiveness
+        globalFireMultiplier = 1 + Math.min(2.0, frame * 0.00002 + (wave-1)*0.15);
+
+        // move player's bullets
+        bullets.forEach(b=> b.y -= 8);
+        bullets = bullets.filter(b=> b.y > -10);
+
+        // enemy bullets: move down (vertical slow bullets)
+        enemyBullets.forEach(b=> { b.y += b.vy; });
+        enemyBullets = enemyBullets.filter(b=> b.y < cvs.height + 30 && b.x > -50 && b.x < cvs.width + 50);
+
+        // timed global power-up drops
+        if(now - lastShieldDrop >= POWERUP_DROP_SHIELD_MS){
+            spawnPowerUp('shield');
+            lastShieldDrop = now;
+        }
+        if(now - lastHeartDrop >= POWERUP_DROP_HEART_MS){
+            spawnPowerUp('heart');
+            lastHeartDrop = now;
+        }
+
+        // move power-ups and pickup checks
+        powerUps.forEach((p, pi)=>{
+            p.y += p.vy;
+            // remove if past screen
+            if(p.y > cvs.height + 20){ powerUps.splice(pi,1); return; }
+            // pickup by ship
+            if(Math.hypot(p.x - ship.x, p.y - ship.y) < 26){
+                // apply effect
+                if(p.type === 'heart'){
+                    ship.hearts = Math.min(MAX_HEARTS, ship.hearts + 1);
+                } else if(p.type === 'shield'){
+                    ship.shieldActive = true;
+                    ship.shieldExpires = Date.now() + SHIELD_DURATION;
+                }
+                powerUps.splice(pi,1);
+            }
+        });
+
+        // expire shield if time up
+        if(ship.shieldActive && Date.now() >= ship.shieldExpires){
+            ship.shieldActive = false;
+            ship.shieldExpires = 0;
+        }
+
+        // spawn vertical slow shots from N random aliens on an interval
+        if(frame % 90 === 0){ // roughly every 90 frames
+            const alive = enemies.filter(en=> en.alive);
+            if(alive.length){
+                const count = Math.min(alive.length, wave * 2); // Wave1=2, Wave2=4, Wave3=6...
+                // pick distinct random shooters
+                const shuffled = alive.slice().sort(()=> Math.random() - 0.5);
+                const picks = shuffled.slice(0, count);
+                const slowSpeed = 0.8; // slow vertical speed
+                picks.forEach(shooter=>{
+                    enemyBullets.push({ x: shooter.x, y: shooter.y + shooter.h/2 + 6, vy: slowSpeed, vx: 0, from: shooter });
+                });
+            }
+        }
+
+        // enemies move and collision logic
+        enemies.forEach((e, i)=>{
+            if(!e.alive) return;
+            e.x += Math.sin((frame+i)/30)*0.8;
+            e.y += 0.01;
+
+            // collision with player's bullets (upgrade/destroy)
+            bullets.forEach((b,bi)=>{
+                if(e.alive && Math.abs(e.x - b.x) < e.w/2 && Math.abs(e.y - b.y) < e.h/2){
+                    bullets.splice(bi,1);
+                    if(e.level < MAX_UPGRADE_LEVEL){
+                        e.level++;
+                        e.baseFireProb = BASE_ENEMY_FIRE_PROB * e.level * 1.1;
+                        e.color = e.level === 2 ? '#ff9f6b' : '#ff6b6b';
+                        score += 5 * e.level;
+                    } else {
+                        e.alive = false;
+                        score += 15;
+                    }
+                }
+            });
+
+            // collision with ship body
+            if(e.alive && Math.hypot(e.x-ship.x, e.y-ship.y) < 28){
+                e.alive = false;
+                ship.hearts--;
+                if(ship.hearts <= 0){
+                    running=false;
+                    alert('Game Over! Score: '+score);
+                }
+            }
+        });
+
+        // enemy bullets hit ship: apply damage points (2 hits -> lose one heart)
+        enemyBullets.forEach((b,bi)=>{
+            if(ship.alive && Math.hypot(b.x - ship.x, b.y - ship.y) < 20){
+                // if shield active, bullet is absorbed and no damage
+                if(ship.shieldActive){
+                    enemyBullets.splice(bi,1);
+                    return;
+                }
+                enemyBullets.splice(bi,1);
+                ship.damagePoints++;
+                if(ship.damagePoints >= 2){
+                    ship.hearts--;
+                    ship.damagePoints = 0;
+                    if(ship.hearts <= 0){
+                        running = false;
+                        ship.alive = false;
+                        alert('Ship destroyed! Final Score: ' + score);
+                    }
+                }
+            }
+        });
+
+        // next wave when all enemies dead
+        if(enemies.every(e=> !e.alive)) {
+            wave++;
+            spawnWave(wave);
+            // increase aggression a bit immediately
+            globalFireMultiplier += 0.25;
+        }
+
+        info.textContent = `Score: ${score} | Hearts: ${ship.hearts}`;
+        draw();
+        if(running) requestAnimationFrame(update);
+    }
+
+    // controls
+    const keys = {};
+    document.addEventListener('keydown', e=>{ keys[e.key] = true; if(e.key === 'z' || e.key === 'Z') fire(); });
+    document.addEventListener('keyup', e=>{ keys[e.key] = false; });
+    function fire(){ if(!running) return; bullets.push({ x: ship.x, y: ship.y-16 }); }
+
+    function loopShip(){
+        if(!running) return;
+        if(keys['ArrowLeft']) ship.x -= ship.speed;
+        if(keys['ArrowRight']) ship.x += ship.speed;
+        if(keys['ArrowUp']) ship.y -= ship.speed;
+        if(keys['ArrowDown']) ship.y += ship.speed;
+        ship.x = Math.max(20, Math.min(cvs.width-20, ship.x));
+        ship.y = Math.max(40, Math.min(cvs.height-20, ship.y));
+        requestAnimationFrame(loopShip);
+    }
+
+    document.getElementById('spaceStart').addEventListener('click', ()=>{
+        running = true;
+        score = 0;
+        ship.hearts = 5;
+        ship.damagePoints = 0;
+        ship.alive = true;
+        ship.x = cvs.width/2;
+        ship.y = cvs.height-40;
+        ship.shieldActive = false;
+        ship.shieldExpires = 0;
+        bullets = [];
+        enemyBullets = [];
+        powerUps = [];
+        frame = 0;
+        wave = 1;
+        lastHeartDrop = Date.now();
+        lastShieldDrop = Date.now();
+        globalFireMultiplier = 1;
+        spawnWave(wave);
+        loopShip();
+        update();
+    });
+    document.getElementById('spaceReset').addEventListener('click', ()=>{
+        running = false;
+        score = 0;
+        ship.hearts = 5;
+        ship.damagePoints = 0;
+        ship.alive = true;
+        ship.shieldActive = false;
+        ship.shieldExpires = 0;
+        bullets = [];
+        enemyBullets = [];
+        powerUps = [];
+        enemies = [];
+        wave = 1;
+        lastHeartDrop = Date.now();
+        lastShieldDrop = Date.now();
+        info.textContent = `Score: 0 | Hearts: 5`;
+        draw();
+    });
+
+    draw();
+})();
+
+/* PACMAN (mini) */
+(function(){
+    const cvs = document.getElementById('pacCanvas');
+    const ctx = cvs.getContext('2d');
+    const info = document.getElementById('pacInfo');
+    const cols = 28, rows = 21;
+    const cell = Math.floor(Math.min(cvs.width/cols, cvs.height/rows)) || 16;
+    const maze = []; // 0 floor, 1 wall, 2 dot
+    let pac = { x:2, y:2, dir:{x:0,y:0}, lastDir:{x:1,y:0}, score:0, mouthOpen:true, color:'#ffd56b', blinkTimer:0 };
+    let dotsLeft = 0;
+    // build maze: border walls + random inner blocks
+    for(let y=0;y<rows;y++){
+        maze[y]=[];
+        for(let x=0;x<cols;x++){
+            if(y===0||y===rows-1||x===0||x===cols-1) maze[y][x]=1;
+            else if(Math.random() < 0.07) maze[y][x]=1;
+            else maze[y][x]=2;
+        }
+    }
+    // clear starting area
+    pac.x = 2; pac.y = 2;
+    maze[pac.y][pac.x] = 0;
+    // count dots
+    dotsLeft = maze.flat().filter(v=> v===2).length;
+    info.textContent = `Score: ${pac.score} | Dots: ${dotsLeft}`;
+
+    // Ghosts: alive flag so they are rendered; simple chase AI with randomness
+    let ghosts = [
+        {x:cols-3,y:2, color:'#ff6b6b', dir:null, alive:true, mode:'chase'},
+        {x:cols-3,y:rows-3, color:'#ffd56b', dir:null, alive:true, mode:'chase'}
+    ];
+
+    let pacmanRunning = false;
+    let lastStep = 0;
+    const stepInterval = 180; // ms per pac step
+    let animId = null;
+
+    function draw(){
+        ctx.clearRect(0,0,cvs.width,cvs.height);
+        // background
+        ctx.fillStyle = '#04101a';
+        ctx.fillRect(0,0,cvs.width,cvs.height);
+
+        // maze (simple shading)
+        for(let y=0;y<rows;y++){
+            for(let x=0;x<cols;x++){
+                const v = maze[y][x];
+                const px = x*cell, py = y*cell;
+                if(v===1){
+                    // wall with subtle bevel
+                    const g = ctx.createLinearGradient(px, py, px+cell, py+cell);
+                    g.addColorStop(0, '#0d2430'); g.addColorStop(1, '#07202a');
+                    ctx.fillStyle = g;
+                    ctx.fillRect(px, py, cell, cell);
+                    ctx.strokeStyle = 'rgba(255,255,255,0.02)';
+                    ctx.strokeRect(px, py, cell, cell);
+                } else if(v===2){
+                    // dot with soft glow
+                    ctx.fillStyle = '#fff7b6';
+                    const cx = px + cell/2, cy = py + cell/2;
+                    ctx.beginPath(); ctx.arc(cx, cy, Math.max(2, cell*0.08), 0, Math.PI*2); ctx.fill();
+                    ctx.fillStyle = 'rgba(255,255,200,0.06)';
+                    ctx.beginPath(); ctx.arc(cx, cy, Math.max(4, cell*0.18), 0, Math.PI*2); ctx.fill();
+                }
+            }
+        }
+
+        // Pac-Man (classic look, gradient + animated mouth)
+        const cx = pac.x*cell + cell/2;
+        const cy = pac.y*cell + cell/2;
+        const r = cell * 0.42;
+        // facing direction preference: current dir else lastDir
+        const d = (pac.dir.x || pac.dir.y) ? pac.dir : pac.lastDir;
+        let angle = 0;
+        if(d.x === 1) angle = 0;
+        else if(d.x === -1) angle = Math.PI;
+        else if(d.y === -1) angle = -Math.PI/2;
+        else if(d.y === 1) angle = Math.PI/2;
+        const mouth = pac.mouthOpen ? Math.PI * 0.28 : Math.PI * 0.08;
+
+        // body gradient
+        const grad = ctx.createRadialGradient(cx - r*0.2, cy - r*0.2, r*0.1, cx, cy, r);
+        grad.addColorStop(0, '#fff3b8');
+        grad.addColorStop(0.5, pac.color);
+        grad.addColorStop(1, '#f2b64a');
+        ctx.fillStyle = grad;
+
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r, angle + mouth/2, angle - mouth/2 + Math.PI*2, false);
+        ctx.closePath();
+        ctx.fill();
+
+        // mouth inner (slight dark overlay)
+        ctx.fillStyle = 'rgba(4,16,26,0.12)';
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, r*0.9, angle + mouth/2, angle - mouth/2 + Math.PI*2, false);
+        ctx.closePath();
+        ctx.fill();
+
+        // eye
+        const ex = cx + Math.cos(angle) * r * 0.25 - Math.sin(angle) * r * 0.22;
+        const ey = cy + Math.sin(angle) * r * 0.25 + Math.cos(angle) * r * 0.22;
+        ctx.fillStyle = '#04101a';
+        ctx.beginPath(); ctx.arc(ex, ey, Math.max(2, cell*0.07), 0, Math.PI*2); ctx.fill();
+        ctx.fillStyle = 'rgba(255,255,255,0.6)';
+        ctx.beginPath(); ctx.arc(ex - Math.cos(angle)*1.2, ey - Math.sin(angle)*1.2, Math.max(1, cell*0.03), 0, Math.PI*2); ctx.fill();
+
+        // slight shadow under Pac-Man
+        ctx.fillStyle = 'rgba(0,0,0,0.12)';
+        ctx.beginPath();
+        ctx.ellipse(cx, cy + r*0.6, r*0.6, r*0.25, 0, 0, Math.PI*2);
+        ctx.fill();
+
+        // Ghosts: improved shape with scalloped feet, glossy eye highlight and bobbing
+        const time = Date.now() / 250;
+        ghosts.forEach((g, gi)=>{
+            if(!g.alive || g.hidden) return;
+            const bob = Math.sin(time + gi) * (cell * 0.06);
+            const gx = g.x*cell + cell/2;
+            const gy = g.y*cell + cell/2 + bob;
+            const gw = cell * 0.9;
+            const gh = cell * 0.9;
+
+            // body gradient
+            const gg = ctx.createLinearGradient(gx - gw/2, gy - gh/2, gx + gw/2, gy + gh/2);
+            gg.addColorStop(0, shadeColor(g.color, 12));
+            gg.addColorStop(1, shadeColor(g.color, -8));
+            ctx.fillStyle = gg;
+
+            ctx.beginPath();
+            // semicircular head
+            ctx.arc(gx, gy - gh*0.08, gw*0.45, Math.PI, 0, false);
+            // right side down
+            ctx.lineTo(gx + gw*0.45, gy + gh*0.2);
+            // scalloped feet (3 bumps)
+            const footW = (gw*0.9) / 3;
+            for(let i=0;i<3;i++){
+                const fx = gx + gw*0.45 - (i+1)*footW + footW/2;
+                ctx.quadraticCurveTo(fx, gy + gh*0.45 + (i%2?2:0), fx - footW/2, gy + gh*0.2);
+            }
+            ctx.lineTo(gx - gw*0.45, gy + gh*0.2);
+            ctx.closePath();
+            ctx.fill();
+
+            // glossy overlay
+            ctx.fillStyle = 'rgba(255,255,255,0.06)';
+            ctx.beginPath();
+            ctx.ellipse(gx - gw*0.15, gy - gh*0.18, gw*0.18, gh*0.12, -0.35, 0, Math.PI*2);
+            ctx.fill();
+
+            // eyes
+            const eyeOffsetX = cell*0.12;
+            const eyeY = gy - cell*0.06;
+            const eyeLx = gx - eyeOffsetX;
+            const eyeRx = gx + eyeOffsetX;
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(eyeLx, eyeY, cell*0.11, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(eyeRx, eyeY, cell*0.11, 0, Math.PI*2); ctx.fill();
+
+            // pupils track Pac-Man
+            const dx = Math.max(-1, Math.min(1, (cx - gx) / (cell*2.5)));
+            const dy = Math.max(-1, Math.min(1, (cy - gy) / (cell*2.5)));
+            ctx.fillStyle = '#04101a';
+            ctx.beginPath(); ctx.arc(eyeLx + dx*cell*0.06, eyeY + dy*cell*0.06, cell*0.06, 0, Math.PI*2); ctx.fill();
+            ctx.beginPath(); ctx.arc(eyeRx + dx*cell*0.06, eyeY + dy*cell*0.06, cell*0.06, 0, Math.PI*2); ctx.fill();
+        });
+    }
+
+    // small utility to tint colors for gradient
+    function shadeColor(hex, percent) {
+        // hex like #rrggbb
+        const num = parseInt(hex.replace('#',''),16);
+        const r = Math.min(255, Math.max(0, (num >> 16) + percent));
+        const g = Math.min(255, Math.max(0, ((num >> 8) & 0x00FF) + percent));
+        const b = Math.min(255, Math.max(0, (num & 0x0000FF) + percent));
+        return '#' + ( (r<<16) | (g<<8) | b ).toString(16).padStart(6,'0');
+    }
+
+    function stepPac(){
+        const nx = pac.x + pac.dir.x;
+        const ny = pac.y + pac.dir.y;
+        if(maze[ny] && maze[ny][nx] !== 1){
+            // update facing direction when moving
+            if(pac.dir.x !== 0 || pac.dir.y !== 0){
+                pac.lastDir = { x: pac.dir.x, y: pac.dir.y };
+            }
+            pac.x = nx; pac.y = ny;
+            // toggle mouth for simple chomping animation
+            pac.mouthOpen = !pac.mouthOpen;
+            pac.blinkTimer = (pac.blinkTimer + 1) % 60;
+            if(maze[ny][nx] === 2){
+                maze[ny][nx] = 0;
+                pac.score += 10;
+                dotsLeft--;
+                info.textContent = `Score: ${pac.score} | Dots: ${dotsLeft}`;
+                if(dotsLeft <= 0){
+                    pacmanStop();
+                    alert('You cleared all dots! Score: '+pac.score);
+                }
+            }
+        }
+    }
+
+    function moveGhosts(){
+        // Basic chase AI: prefer moves that reduce Manhattan distance to Pac-Man,
+        // but allow randomness to keep behavior interesting.
+        ghosts.forEach(g=>{
+            if(!g.alive) return;
+            const dirs = [{x:1,y:0},{x:-1,y:0},{x:0,y:1},{x:0,y:-1}];
+            // collect legal moves
+            const moves = dirs.map(d=> ({d, nx: g.x + d.x, ny: g.y + d.y}))
+                              .filter(m => maze[m.ny] && maze[m.ny][m.nx] !== 1);
+            if(moves.length === 0) return;
+            // compute Manhattan distance to pac for each candidate
+            const scored = moves.map(m => {
+                const dist = Math.abs(m.nx - pac.x) + Math.abs(m.ny - pac.y);
+                return { m, dist };
+            });
+            // find best (min distance)
+            scored.sort((a,b) => a.dist - b.dist);
+            // with high probability choose best move, else pick a random legal move
+            const pick = (Math.random() < 0.75) ? scored[0].m.d : scored[Math.floor(Math.random()*scored.length)].m.d;
+            g.x = g.x + pick.x;
+            g.y = g.y + pick.y;
+            g.dir = pick;
+        });
+    }
+
+    function checkCollisions(){
+        for(const g of ghosts){
+            if(Math.hypot((g.x - pac.x), (g.y - pac.y)) < 0.9){
+                // penalty: reset pac and reduce score
+                pac.score = Math.max(0, pac.score - 50);
+                pac.x = 2; pac.y = 2;
+                pac.dir = {x:0,y:0};
+                info.textContent = `Score: ${pac.score} | Dots: ${dotsLeft}`;
+                break;
+            }
+        }
+    }
+
+    function update(time){
+        if(!pacmanRunning) return;
+        if(!lastStep) lastStep = time;
+        const delta = time - lastStep;
+        if(delta >= stepInterval){
+            stepPac();
+            if(Math.random() < 0.6) moveGhosts();
+            checkCollisions();
+            lastStep = time;
+        }
+        draw();
+        animId = requestAnimationFrame(update);
+    }
+
+    function pacmanStart(){
+        if(pacmanRunning) return;
+        // reset maze/dots if all cleared
+        if(dotsLeft <= 0){
+            // rebuild dots (keep walls)
+            for(let y=1;y<rows-1;y++) for(let x=1;x<cols-1;x++) if(maze[y][x] === 0) maze[y][x] = (Math.random() < 0.07 ? 0 : 2);
+            maze[pac.y][pac.x] = 0;
+            dotsLeft = maze.flat().filter(v=> v===2).length;
+            info.textContent = `Score: ${pac.score} | Dots: ${dotsLeft}`;
+        }
+        pacmanRunning = true;
+        lastStep = 0;
+        animId = requestAnimationFrame(update);
+    }
+
+    function pacmanStop(){
+        pacmanRunning = false;
+        if(animId) cancelAnimationFrame(animId);
+        animId = null;
+    }
+
+    function pacmanReset(){
+        // rebuild maze and reset state
+        for(let y=0;y<rows;y++){
+            for(let x=0;x<cols;x++){
+                if(y===0||y===rows-1||x===0||x===cols-1) maze[y][x]=1;
+                else if(Math.random() < 0.07) maze[y][x]=1;
+                else maze[y][x]=2;
+            }
+        }
+        pac.x = 2; pac.y = 2; pac.dir = {x:0,y:0}; pac.score = 0;
+        maze[pac.y][pac.x] = 0;
+        dotsLeft = maze.flat().filter(v=> v===2).length;
+        info.textContent = `Score: ${pac.score} | Dots: ${dotsLeft}`;
+        draw();
+    }
+
+    // input handling for Pacman movement
+    document.addEventListener('keydown', e=>{
+        if(!document.getElementById('pacman').classList.contains('active')) return;
+        if(e.key === 'ArrowLeft') pac.dir = {x:-1,y:0};
+        else if(e.key === 'ArrowRight') pac.dir = {x:1,y:0};
+        else if(e.key === 'ArrowUp') pac.dir = {x:0,y:-1};
+        else if(e.key === 'ArrowDown') pac.dir = {x:0,y:1};
+    });
+
+    // start / reset buttons
+    document.getElementById('pacStart').addEventListener('click', ()=>{ pacmanStart(); });
+    document.getElementById('pacReset').addEventListener('click', ()=>{ pacmanStop(); pacmanReset(); });
+
+    // initial draw
+    draw();
+})();
+</script>
+</body>
+</html>

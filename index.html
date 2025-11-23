@@ -11,7 +11,7 @@
     *{box-sizing:border-box; font-family: Inter, Roboto, system-ui, -apple-system, "Segoe UI", sans-serif;}
     html,body{height:100%; margin:0; background:linear-gradient(180deg,#071225,#06121b); color:#e6eef6;}
     .app{max-width:1100px; margin:28px auto; padding:20px; border-radius:12px; background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01)); box-shadow: 0 6px 30px rgba(2,6,23,0.7);}
-    header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px;}
+    header{display:flex; align-items:center; justify-content:space-between; gap:12px; margin-bottom:18px; flex-wrap: wrap;}
     .brand{display:flex; gap:12px; align-items:center;}
     .logo{width:52px; height:52px; border-radius:10px; background:linear-gradient(135deg,var(--accent), #7b61ff); display:flex; align-items:center; justify-content:center; font-weight:800; color:#04101a; box-shadow:0 6px 18px rgba(31,182,255,0.12);}
     h1{font-size:18px; margin:0;}
@@ -29,16 +29,15 @@
     main{background:linear-gradient(180deg, rgba(255,255,255,0.015), rgba(255,255,255,0.01)); padding:16px; border-radius:10px; min-height:420px;}
     .game-card{display:none; width:100%; height:100%;}
     .game-card.active{display:block;}
-    .game-topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;}
-    .controls{display:flex; gap:8px; align-items:center;}
-    canvas{background:#06121a; display:block; border-radius:8px; margin:auto; box-shadow: inset 0 0 40px rgba(0,0,0,0.6);}
+    .game-topbar{display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; flex-wrap: wrap; gap: 12px;}
+    .controls{display:flex; gap:8px; align-items:center; flex-wrap: wrap;}
+    canvas{background:#06121a; display:block; border-radius:8px; margin:auto; box-shadow: inset 0 0 40px rgba(0,0,0,0.6); max-width: 100%;}
     .tic-grid{display:grid; grid-template-columns: repeat(3,1fr); gap:8px; width:320px; margin:18px auto;}
     .tic-cell{background:linear-gradient(180deg,#071426,#06121b); height:92px; display:flex; align-items:center; justify-content:center; font-size:48px; border-radius:8px; cursor:pointer; user-select:none; color:#cfe8ff;}
     .meta{color:var(--muted); font-size:13px;}
     footer{margin-top:12px; color:var(--muted); font-size:12px; text-align:center;}
-    @media (max-width:900px){ .layout{grid-template-columns: 1fr; } aside{order:2;} main{order:1;} }
     /* Contact / Chat styles */
-    .social-buttons{display:flex; gap:8px; align-items:center;}
+    .social-buttons{display:flex; gap:8px; align-items:center; flex-wrap: wrap;}
     /* icon buttons */
     .social-buttons .btn{width:40px;height:40px; padding:0; display:inline-flex; align-items:center; justify-content:center; border-radius:8px; font-size:13px;}
     .social-buttons .btn svg{width:20px;height:20px; display:block; fill:currentColor;}
@@ -54,6 +53,247 @@
     .chat-box .msg.user{text-align:right;}
     .chat-box .msg .b{display:inline-block; padding:6px 8px; border-radius:8px; background:rgba(127,176,255,0.12);}
     .chat-box .msg.user .b{background:linear-gradient(90deg,var(--accent),#7b61ff); color:#04101a;}
+
+    /* Mobile Controller Styles */
+    .mobile-controller {
+        display: none;
+        position: relative;
+        margin-top: 20px;
+        user-select: none;
+        touch-action: none;
+    }
+    
+    .d-pad {
+        position: relative;
+        width: 150px;
+        height: 150px;
+        margin: 0 auto;
+    }
+    
+    .d-pad-center {
+        position: absolute;
+        top: 50%;
+        left: 50%;
+        transform: translate(-50%, -50%);
+        width: 60px;
+        height: 60px;
+        background: rgba(31, 182, 255, 0.2);
+        border-radius: 50%;
+        border: 2px solid rgba(31, 182, 255, 0.5);
+    }
+    
+    .d-pad-btn {
+        position: absolute;
+        width: 50px;
+        height: 50px;
+        background: rgba(31, 182, 255, 0.3);
+        border: 2px solid rgba(31, 182, 255, 0.6);
+        border-radius: 8px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 20px;
+        cursor: pointer;
+        transition: all 0.1s;
+    }
+    
+    .d-pad-btn:active {
+        background: rgba(31, 182, 255, 0.6);
+        transform: scale(0.95);
+    }
+    
+    .d-pad-up { top: 0; left: 50%; transform: translateX(-50%); }
+    .d-pad-down { bottom: 0; left: 50%; transform: translateX(-50%); }
+    .d-pad-left { left: 0; top: 50%; transform: translateY(-50%); }
+    .d-pad-right { right: 0; top: 50%; transform: translateY(-50%); }
+    
+    .action-buttons {
+        position: absolute;
+        right: 20px;
+        top: 50%;
+        transform: translateY(-50%);
+        display: flex;
+        flex-direction: column;
+        gap: 15px;
+    }
+    
+    .action-btn {
+        width: 60px;
+        height: 60px;
+        background: rgba(123, 97, 255, 0.3);
+        border: 2px solid rgba(123, 97, 255, 0.6);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: white;
+        font-weight: bold;
+        font-size: 14px;
+        cursor: pointer;
+        transition: all 0.1s;
+    }
+    
+    .action-btn:active {
+        background: rgba(123, 97, 255, 0.6);
+        transform: scale(0.95);
+    }
+    
+    .tetris-controls {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+        justify-content: center;
+        margin-top: 15px;
+    }
+    
+    .tetris-btn {
+        padding: 10px 15px;
+        background: rgba(31, 182, 255, 0.3);
+        border: 2px solid rgba(31, 182, 255, 0.6);
+        border-radius: 8px;
+        color: white;
+        font-weight: bold;
+        cursor: pointer;
+        transition: all 0.1s;
+        min-width: 80px;
+        text-align: center;
+    }
+    
+    .tetris-btn:active {
+        background: rgba(31, 182, 255, 0.6);
+        transform: scale(0.95);
+    }
+
+    /* Homepage improvements */
+    .feature-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin-top: 20px;
+    }
+    
+    .feature-card {
+        background: var(--glass);
+        padding: 20px;
+        border-radius: 10px;
+        transition: transform 0.2s;
+        cursor: pointer;
+    }
+    
+    .feature-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .feature-icon {
+        width: 50px;
+        height: 50px;
+        background: linear-gradient(135deg, var(--accent), #7b61ff);
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: 15px;
+        font-weight: bold;
+        color: #04101a;
+    }
+
+    /* Responsive styles */
+    @media (max-width:900px){
+        .layout{grid-template-columns: 1fr; }
+        aside{order:2;}
+        main{order:1;}
+    }
+    
+    @media (max-width: 768px) {
+        .app { padding: 12px; margin: 12px; }
+        header { flex-direction: column; align-items: flex-start; }
+        .brand { margin-bottom: 12px; }
+        .game-topbar { flex-direction: column; align-items: flex-start; }
+        .controls { justify-content: flex-start; }
+        .tic-grid { width: 100%; max-width: 320px; }
+        .tic-cell { height: 80px; font-size: 36px; }
+        
+        /* Adjust canvas sizes for mobile */
+        #tetrisCanvas, #spaceCanvas, #pacCanvas {
+            width: 100%;
+            height: auto;
+        }
+        
+        #tetrisCanvas {
+            max-width: 300px;
+            max-height: 600px;
+        }
+        
+        #spaceCanvas {
+            max-width: 100%;
+            max-height: 400px;
+        }
+        
+        #pacCanvas {
+            max-width: 100%;
+            max-height: 400px;
+        }
+        
+        /* Show mobile controllers on mobile */
+        .mobile-controller {
+            display: block;
+        }
+        
+        /* Chat box adjustments */
+        .chat-box {
+            width: 90%;
+            right: 5%;
+            bottom: 80px;
+        }
+        
+        /* Adjust controller layout for very small screens */
+        @media (max-width: 480px) {
+            .d-pad {
+                width: 120px;
+                height: 120px;
+            }
+            
+            .d-pad-btn {
+                width: 40px;
+                height: 40px;
+                font-size: 16px;
+            }
+            
+            .action-buttons {
+                right: 10px;
+            }
+            
+            .action-btn {
+                width: 50px;
+                height: 50px;
+                font-size: 12px;
+            }
+        }
+    }
+    
+    @media (max-width: 480px) {
+        .app { padding: 8px; margin: 8px; }
+        .tic-cell { height: 70px; font-size: 32px; }
+        .game-item { padding: 8px; }
+        .game-item .thumb { width: 40px; height: 40px; }
+        .btn { padding: 6px 10px; font-size: 12px; }
+        
+        /* Stack social buttons on very small screens */
+        .social-buttons {
+            justify-content: center;
+            width: 100%;
+        }
+        
+        /* Adjust game info text */
+        .meta { font-size: 12px; }
+        
+        /* Homepage improvements for mobile */
+        .feature-grid {
+            grid-template-columns: 1fr;
+        }
+    }
 </style>
 </head>
 <body>
@@ -128,27 +368,69 @@
                         <h2 style="margin:0">Welcome to Classic Arcade Hub</h2>
                         <div class="meta">Choose a game from the left to start playing.</div>
                     </div>
-                    <div class="controls">
-                        <button class="btn" onclick="showGame('tic')">Play Tic-Tac-Toe</button>
-                        <button class="btn" onclick="showGame('tetris')">Play Tetris</button>
-                        <button class="btn" onclick="showGame('space')">Play Space War</button>
-                        <button class="btn" onclick="showGame('pacman')">Play Pacman</button>
+                </div>
+                
+                <div class="feature-grid">
+                    <div class="feature-card" data-game="tic">
+                        <div class="feature-icon">TT</div>
+                        <h3 style="margin:0 0 10px 0">Tic-Tac-Toe</h3>
+                        <p class="meta">Classic 3x3 strategy game. Play against a friend or test your skills against our AI.</p>
+                    </div>
+                    
+                    <div class="feature-card" data-game="tetris">
+                        <div class="feature-icon">T</div>
+                        <h3 style="margin:0 0 10px 0">Tetris</h3>
+                        <p class="meta">The iconic falling blocks puzzle. Clear lines and beat your high score!</p>
+                    </div>
+                    
+                    <div class="feature-card" data-game="space">
+                        <div class="feature-icon">S</div>
+                        <h3 style="margin:0 0 10px 0">Space War</h3>
+                        <p class="meta">Defend your ship against alien invaders. Collect power-ups and survive as long as you can.</p>
+                    </div>
+                    
+                    <div class="feature-card" data-game="pacman">
+                        <div class="feature-icon">P</div>
+                        <h3 style="margin:0 0 10px 0">Pacman</h3>
+                        <p class="meta">Navigate the maze, eat dots, and avoid ghosts in this classic arcade game.</p>
                     </div>
                 </div>
-                <div style="display:flex; gap:16px; flex-wrap:wrap;">
-                    <div style="flex:1; min-width:280px; background:var(--glass); padding:12px; border-radius:10px;">
-                        <h3 style="margin-top:0">Modern Classic Design</h3>
-                        <p class="meta">This single-page hub contains lightweight versions of each classic game built with HTML5, Canvas and vanilla JavaScript. Controls are shown in the Controls dialog.</p>
-                    </div>
-
-                    <div style="width:320px; background:var(--glass); padding:12px; border-radius:10px;">
-                        <h4 style="margin:0 0 8px 0">Quick Controls</h4>
-                        <ul style="margin:0 0 0 18px; color:var(--muted);">
-                            <li>Tic-Tac-Toe: Click squares</li>
-                            <li>Tetris: ← → rotate: X or up, down soft drop, space hard drop</li>
-                            <li>Space War: ← → to move, Z to fire</li>
-                            <li>Pacman: Arrow keys</li>
-                        </ul>
+                
+                <div style="margin-top: 30px; background: var(--glass); padding: 20px; border-radius: 10px;">
+                    <h3 style="margin:0 0 15px 0">Game Controls</h3>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div>
+                            <h4 style="margin:0 0 8px 0">Tic-Tac-Toe</h4>
+                            <ul style="margin:0; color:var(--muted); padding-left: 20px;">
+                                <li>Click squares to play</li>
+                                <li>Toggle between 2-player and AI mode</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 style="margin:0 0 8px 0">Tetris</h4>
+                            <ul style="margin:0; color:var(--muted); padding-left: 20px;">
+                                <li>← → to move</li>
+                                <li>↑ or X to rotate</li>
+                                <li>↓ for soft drop</li>
+                                <li>Space for hard drop</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 style="margin:0 0 8px 0">Space War</h4>
+                            <ul style="margin:0; color:var(--muted); padding-left: 20px;">
+                                <li>← → ↑ ↓ to move</li>
+                                <li>Z to fire</li>
+                                <li>Collect power-ups</li>
+                            </ul>
+                        </div>
+                        <div>
+                            <h4 style="margin:0 0 8px 0">Pacman</h4>
+                            <ul style="margin:0; color:var(--muted); padding-left: 20px;">
+                                <li>Arrow keys to move</li>
+                                <li>Avoid ghosts</li>
+                                <li>Eat all dots to win</li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -162,7 +444,6 @@
                     </div>
                     <div class="controls">
                         <button class="btn" id="ticRestart">Restart</button>
-                        <!-- added mode buttons -->
                         <button class="btn secondary" id="tic2p">2 Player</button>
                         <button class="btn" id="ticAI">AI Mode</button>
                     </div>
@@ -183,6 +464,17 @@
                     </div>
                 </div>
                 <canvas id="tetrisCanvas" width="300" height="600"></canvas>
+                
+                <!-- Mobile Tetris Controls -->
+                <div class="mobile-controller">
+                    <div class="tetris-controls">
+                        <div class="tetris-btn" id="tetrisLeft">←</div>
+                        <div class="tetris-btn" id="tetrisRotate">Rotate</div>
+                        <div class="tetris-btn" id="tetrisRight">→</div>
+                        <div class="tetris-btn" id="tetrisSoftDrop">↓</div>
+                        <div class="tetris-btn" id="tetrisHardDrop">Drop</div>
+                    </div>
+                </div>
             </div>
 
             <!-- SPACE WAR -->
@@ -198,6 +490,20 @@
                     </div>
                 </div>
                 <canvas id="spaceCanvas" width="640" height="480"></canvas>
+                
+                <!-- Mobile Space War Controls -->
+                <div class="mobile-controller">
+                    <div class="d-pad">
+                        <div class="d-pad-center"></div>
+                        <div class="d-pad-btn d-pad-up">↑</div>
+                        <div class="d-pad-btn d-pad-down">↓</div>
+                        <div class="d-pad-btn d-pad-left">←</div>
+                        <div class="d-pad-btn d-pad-right">→</div>
+                    </div>
+                    <div class="action-buttons">
+                        <div class="action-btn" id="spaceFire">FIRE</div>
+                    </div>
+                </div>
             </div>
 
             <!-- PACMAN -->
@@ -213,6 +519,17 @@
                     </div>
                 </div>
                 <canvas id="pacCanvas" width="560" height="420"></canvas>
+                
+                <!-- Mobile Pacman Controls -->
+                <div class="mobile-controller">
+                    <div class="d-pad">
+                        <div class="d-pad-center"></div>
+                        <div class="d-pad-btn d-pad-up">↑</div>
+                        <div class="d-pad-btn d-pad-down">↓</div>
+                        <div class="d-pad-btn d-pad-left">←</div>
+                        <div class="d-pad-btn d-pad-right">→</div>
+                    </div>
+                </div>
             </div>
 
             <!-- CONTACT -->
@@ -281,6 +598,7 @@ window.addEventListener('unhandledrejection', (ev) => {
     console.error('Unhandled Promise Rejection:', reason);
     alert('Unhandled Promise Rejection: ' + reason);
 });
+
 /* Navigation */
 const gameList = document.getElementById('gameList');
 const gameCards = document.querySelectorAll('.game-card');
@@ -297,10 +615,15 @@ function showGame(id){
 gameList.querySelectorAll('.game-item').forEach(it=>{
     it.addEventListener('click', ()=> showGame(it.dataset.game));
 });
+// Add click handlers for feature cards
+document.querySelectorAll('.feature-card').forEach(card => {
+    card.addEventListener('click', () => showGame(card.dataset.game));
+});
 topnav.querySelector('[data-game="menu"]').addEventListener('click', ()=> showGame('menu'));
 document.getElementById('helpBtn').addEventListener('click', ()=>{
     alert("Controls:\nTic-Tac-Toe: Click cells\nTetris: ← → rotate: X or ↑, ↓ soft drop, space hard drop\nSpace War: ← → move, Z fire\nPacman: Arrow keys");
 });
+
 // Chat widget behavior (local only)
 (function(){
         const toggle = document.getElementById('chatToggle');
@@ -542,7 +865,46 @@ document.getElementById('helpBtn').addEventListener('click', ()=>{
         drawMatrix(arena, {x:0,y:0});
         if(player.matrix) drawMatrix(player.matrix, player.pos);
     }
-    // Controls
+    
+    // Mobile Tetris Controls
+    document.getElementById('tetrisLeft').addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        player.pos.x--;
+        if(collide(arena, player)) player.pos.x++;
+        draw();
+    });
+    
+    document.getElementById('tetrisRight').addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        player.pos.x++;
+        if(collide(arena, player)) player.pos.x--;
+        draw();
+    });
+    
+    document.getElementById('tetrisRotate').addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if(player.matrix){
+            rotate(player.matrix, 1);
+            if(collide(arena, player)){ rotate(player.matrix, -1); }
+        }
+        draw();
+    });
+    
+    document.getElementById('tetrisSoftDrop').addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        playerDrop();
+        draw();
+    });
+    
+    document.getElementById('tetrisHardDrop').addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        while(!collide(arena, player)){ player.pos.y++; }
+        player.pos.y--; merge(arena, player); sweep(); playerReset();
+        dropCounter = 0;
+        draw();
+    });
+    
+    // Keyboard Controls
     document.addEventListener('keydown', e=>{
         if(!document.getElementById('tetris').classList.contains('active')) return;
         if(e.key === 'ArrowLeft'){ player.pos.x--; if(collide(arena, player)) player.pos.x++; }
@@ -861,18 +1223,79 @@ document.getElementById('helpBtn').addEventListener('click', ()=>{
         if(running) requestAnimationFrame(update);
     }
 
-    // controls
-    const keys = {};
-    document.addEventListener('keydown', e=>{ keys[e.key] = true; if(e.key === 'z' || e.key === 'Z') fire(); });
-    document.addEventListener('keyup', e=>{ keys[e.key] = false; });
+    // Mobile Space War Controls
+    const spaceUp = document.querySelector('#space .d-pad-up');
+    const spaceDown = document.querySelector('#space .d-pad-down');
+    const spaceLeft = document.querySelector('#space .d-pad-left');
+    const spaceRight = document.querySelector('#space .d-pad-right');
+    const spaceFire = document.getElementById('spaceFire');
+    
+    let spaceKeys = {};
+    
+    spaceUp.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowUp'] = true;
+    });
+    
+    spaceUp.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowUp'] = false;
+    });
+    
+    spaceDown.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowDown'] = true;
+    });
+    
+    spaceDown.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowDown'] = false;
+    });
+    
+    spaceLeft.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowLeft'] = true;
+    });
+    
+    spaceLeft.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowLeft'] = false;
+    });
+    
+    spaceRight.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowRight'] = true;
+    });
+    
+    spaceRight.addEventListener('touchend', (e) => {
+        e.preventDefault();
+        spaceKeys['ArrowRight'] = false;
+    });
+    
+    spaceFire.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        fire();
+    });
+    
+    // Keyboard controls
+    document.addEventListener('keydown', e=>{ 
+        if(!document.getElementById('space').classList.contains('active')) return;
+        spaceKeys[e.key] = true; 
+        if(e.key === 'z' || e.key === 'Z') fire(); 
+    });
+    document.addEventListener('keyup', e=>{ 
+        if(!document.getElementById('space').classList.contains('active')) return;
+        spaceKeys[e.key] = false; 
+    });
+    
     function fire(){ if(!running) return; bullets.push({ x: ship.x, y: ship.y-16 }); }
 
     function loopShip(){
         if(!running) return;
-        if(keys['ArrowLeft']) ship.x -= ship.speed;
-        if(keys['ArrowRight']) ship.x += ship.speed;
-        if(keys['ArrowUp']) ship.y -= ship.speed;
-        if(keys['ArrowDown']) ship.y += ship.speed;
+        if(spaceKeys['ArrowLeft']) ship.x -= ship.speed;
+        if(spaceKeys['ArrowRight']) ship.x += ship.speed;
+        if(spaceKeys['ArrowUp']) ship.y -= ship.speed;
+        if(spaceKeys['ArrowDown']) ship.y += ship.speed;
         ship.x = Math.max(20, Math.min(cvs.width-20, ship.x));
         ship.y = Math.max(40, Math.min(cvs.height-20, ship.y));
         requestAnimationFrame(loopShip);
@@ -958,6 +1381,32 @@ document.getElementById('helpBtn').addEventListener('click', ()=>{
     let lastStep = 0;
     const stepInterval = 180; // ms per pac step
     let animId = null;
+
+    // Mobile Pacman Controls
+    const pacUp = document.querySelector('#pacman .d-pad-up');
+    const pacDown = document.querySelector('#pacman .d-pad-down');
+    const pacLeft = document.querySelector('#pacman .d-pad-left');
+    const pacRight = document.querySelector('#pacman .d-pad-right');
+    
+    pacUp.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        pac.dir = {x:0,y:-1};
+    });
+    
+    pacDown.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        pac.dir = {x:0,y:1};
+    });
+    
+    pacLeft.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        pac.dir = {x:-1,y:0};
+    });
+    
+    pacRight.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        pac.dir = {x:1,y:0};
+    });
 
     function draw(){
         ctx.clearRect(0,0,cvs.width,cvs.height);
